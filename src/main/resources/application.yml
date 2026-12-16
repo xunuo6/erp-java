@@ -1,0 +1,54 @@
+server:
+  port: 8080
+  # 与 Python 版保持一致，静态资源托管前端；若独立部署可改前端 API 地址
+
+spring:
+  application:
+    name: erp-management-system
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 请按本地 MySQL 实际情况修改账号密码与库名
+    url: jdbc:mysql://localhost:3306/erp_db?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+    username: root
+    password: root
+  jackson:
+    date-format: yyyy-MM-dd HH:mm:ss
+    time-zone: Asia/Shanghai
+    # 与 Python 版保持一致的字段命名（下划线）
+    property-naming-strategy: SNAKE_CASE
+    default-property-inclusion: always
+  servlet:
+    multipart:
+      max-file-size: 20MB
+      max-request-size: 20MB
+  # 首次启动自动执行建表脚本（IF NOT EXISTS，重复执行安全）
+  sql:
+    init:
+      mode: always
+      schema-locations: classpath:schema.sql
+      encoding: UTF-8
+      continue-on-error: true
+
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    map-underscore-to-camel-case: true
+  global-config:
+    db-config:
+      id-type: auto
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  mapper-locations: classpath*:/mapper/**/*.xml
+
+# AI 助手（可选）：三项全部配置才启用外部模型，否则使用本地白名单答案
+# 对应 Python 版环境变量 ERP_AI_BASE_URL / ERP_AI_API_KEY / ERP_AI_MODEL
+erp:
+  ai:
+    base-url: ${ERP_AI_BASE_URL:}
+    api-key: ${ERP_AI_API_KEY:}
+    model: ${ERP_AI_MODEL:}
+
+logging:
+  level:
+    com.xunuo.erp: info
