@@ -20,12 +20,33 @@
 ## 环境要求
 
 - **JDK 17 或更高**（推荐 17 / 21）
-- **MySQL 8.x**（运行中，账号具备建库权限）
 - **Maven 3.9+**（或用 IDE 自带 Maven）
+- **MySQL 8.x**（仅正式模式需要；快速演示模式用内置 H2，无需安装）
+
+> 本机已配置好 `JAVA_HOME`、`MAVEN_HOME` 并加入 `PATH`，新开终端即可直接使用 `mvn` 命令。
+> 若换机器，请按上面三项自行安装并把 `bin` 目录加入 `PATH`。
 
 ## 快速启动
 
-### 1. 配置数据库
+### 方式 A：一键启动（推荐，无需 MySQL）
+
+直接双击项目根目录的 **`run.bat`**（Windows）。它使用内置的 H2 内存数据库 + 演示数据，
+无需安装或配置 MySQL，启动后浏览器打开 **http://localhost:8080** 即可看到完整前端。
+
+在 PowerShell / CMD 中手动等价执行：
+
+```powershell
+cd C:\Users\31419\Desktop\erp-java
+mvn spring-boot:test-run -Dspring-boot.run.profiles=test
+```
+
+> `test-run` 走测试类路径，自动加载 `application-test.yml`（H2）+ `schema-h2.sql` + 演示数据。
+> 该模式数据仅存于内存，重启即还原，适合演示与开发调试。若需换端口，追加
+> `-Dspring-boot.run.arguments=--server.port=8081`。
+
+### 方式 B：正式模式（MySQL 持久化）
+
+#### 1. 配置数据库
 
 编辑 `src/main/resources/application.yml`，修改 MySQL 账号密码：
 
@@ -44,10 +65,11 @@ spring:
 > ```
 > 并将 `application.yml` 中 `spring.sql.init.mode` 改为 `never`。
 
-### 2. 启动服务
+#### 2. 启动服务
+
+在本仓库根目录（独立仓库，无需进入任何子目录）执行：
 
 ```bash
-cd java-backend
 mvn spring-boot:run
 ```
 
